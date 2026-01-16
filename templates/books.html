@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Books - Library Management System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <div class="wrapper">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <h2>Library MS</h2>
+            <ul>
+                <li><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+                <li><a href="{{ url_for('books') }}" class="active">Books</a></li>
+                <li><a href="{{ url_for('members') }}">Members</a></li>
+                <li><a href="{{ url_for('issue_book') }}">Issue Book</a></li>
+                <li><a href="{{ url_for('return_book') }}">Return Book</a></li>
+                <li><a href="{{ url_for('reports') }}">Reports</a></li>
+                <li><a href="{{ url_for('logout') }}" class="logout">Logout</a></li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="header">
+                <h1>Books Management</h1>
+                <p>Add new books and view all books in the library</p>
+            </div>
+
+            <!-- Flash messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            <!-- Add Book Form -->
+            <div class="card">
+                <h2>Add New Book</h2>
+                <form method="POST" action="{{ url_for('books') }}">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="title">Book Title *</label>
+                            <input type="text" id="title" name="title" required placeholder="Enter book title">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="author">Author *</label>
+                            <input type="text" id="author" name="author" required placeholder="Enter author name">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="category">Category *</label>
+                        <input type="text" id="category" name="category" required
+                            placeholder="e.g., Fiction, Science, History">
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Add Book</button>
+                </form>
+            </div>
+
+            <!-- Search Books -->
+            <div class="card">
+                <h2>Search Books</h2>
+                <form method="GET" action="{{ url_for('books') }}">
+                    <div class="form-row">
+                        <div class="form-group" style="flex: 1;">
+                            <input type="text" name="search" value="{{ search }}"
+                                placeholder="Search by title or book ID">
+                        </div>
+                        <button type="submit" class="btn btn-primary">Search</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Books List -->
+            <div class="card">
+                <h2>All Books ({{ books|length }} total)</h2>
+                {% if books %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Book ID</th>
+                            <th>Title</th>
+                            <th>Author</th>
+                            <th>Category</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for book in books %}
+                        <tr>
+                            <td>{{ book.Book_ID }}</td>
+                            <td>{{ book.Title }}</td>
+                            <td>{{ book.Author }}</td>
+                            <td>{{ book.Category }}</td>
+                            <td>
+                                {% if book.Available == 'Yes' %}
+                                <span class="badge badge-success">Available</span>
+                                {% else %}
+                                <span class="badge badge-danger">Issued</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="no-data">No books found. Add your first book!</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

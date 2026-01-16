@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Issue Book - Library Management System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <div class="wrapper">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <h2>Library MS</h2>
+            <ul>
+                <li><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+                <li><a href="{{ url_for('books') }}">Books</a></li>
+                <li><a href="{{ url_for('members') }}">Members</a></li>
+                <li><a href="{{ url_for('issue_book') }}" class="active">Issue Book</a></li>
+                <li><a href="{{ url_for('return_book') }}">Return Book</a></li>
+                <li><a href="{{ url_for('reports') }}">Reports</a></li>
+                <li><a href="{{ url_for('logout') }}" class="logout">Logout</a></li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="header">
+                <h1>Issue Book</h1>
+                <p>Issue a book to a member (Return within 14 days to avoid fine)</p>
+            </div>
+
+            <!-- Flash messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            <!-- Issue Book Form -->
+            <div class="card">
+                <h2>Issue Book Form</h2>
+                {% if books and members %}
+                <form method="POST" action="{{ url_for('issue_book') }}">
+                    <div class="form-group">
+                        <label for="book_id">Select Book *</label>
+                        <select id="book_id" name="book_id" required>
+                            <option value="">-- Choose a book --</option>
+                            {% for book in books %}
+                            <option value="{{ book.Book_ID }}">
+                                [ID: {{ book.Book_ID }}] {{ book.Title }} - {{ book.Author }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="member_id">Select Member *</label>
+                        <select id="member_id" name="member_id" required>
+                            <option value="">-- Choose a member --</option>
+                            {% for member in members %}
+                            <option value="{{ member.Member_ID }}">
+                                [ID: {{ member.Member_ID }}] {{ member.Name }} - {{ member.Email }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="info-box">
+                        <strong>Important:</strong>
+                        <ul>
+                            <li>Return period: <strong>14 days</strong></li>
+                            <li>Fine: <strong>Rs. 5 per day</strong> after due date</li>
+                            <li>Book will be marked as unavailable after issuing</li>
+                        </ul>
+                    </div>
+
+                    <button type="submit" class="btn btn-success">Issue Book</button>
+                </form>
+                {% else %}
+                <div class="alert alert-warning">
+                    {% if not books %}
+                    <p>No available books to issue. Please add books first.</p>
+                    <a href="{{ url_for('books') }}" class="btn btn-primary">Add Books</a>
+                    {% endif %}
+
+                    {% if not members %}
+                    <p>No members registered. Please add members first.</p>
+                    <a href="{{ url_for('members') }}" class="btn btn-primary">Add Members</a>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Available Books Info -->
+            <div class="card">
+                <h2>Available Books ({{ books|length }})</h2>
+                {% if books %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Book ID</th>
+                            <th>Title</th>
+                            <th>Author</th>
+                            <th>Category</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for book in books %}
+                        <tr>
+                            <td>{{ book.Book_ID }}</td>
+                            <td>{{ book.Title }}</td>
+                            <td>{{ book.Author }}</td>
+                            <td>{{ book.Category }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="no-data">No books available for issuing</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

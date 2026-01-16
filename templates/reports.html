@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports - Library Management System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <div class="wrapper">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <h2>Library MS</h2>
+            <ul>
+                <li><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+                <li><a href="{{ url_for('books') }}">Books</a></li>
+                <li><a href="{{ url_for('members') }}">Members</a></li>
+                <li><a href="{{ url_for('issue_book') }}">Issue Book</a></li>
+                <li><a href="{{ url_for('return_book') }}">Return Book</a></li>
+                <li><a href="{{ url_for('reports') }}" class="active">Reports</a></li>
+                <li><a href="{{ url_for('logout') }}" class="logout">Logout</a></li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="header">
+                <h1>Library Reports</h1>
+                <p>Overview of available and issued books</p>
+            </div>
+
+            <!-- Issued Books Report -->
+            <div class="card">
+                <h2>Currently Issued Books ({{ issued_books|length }})</h2>
+                {% if issued_books %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Book ID</th>
+                            <th>Book Title</th>
+                            <th>Member Name</th>
+                            <th>Issue Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in issued_books %}
+                        <tr>
+                            <td>{{ item.Book_ID }}</td>
+                            <td>{{ item.Book_Title }}</td>
+                            <td>{{ item.Member_Name }}</td>
+                            <td>{{ item.Issue_Date }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="no-data">No books are currently issued.</p>
+                {% endif %}
+            </div>
+
+            <!-- Available Books Report -->
+            <div class="card">
+                <h2>Available Books ({{ available_books|length }})</h2>
+                {% if available_books %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Book ID</th>
+                            <th>Title</th>
+                            <th>Author</th>
+                            <th>Category</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for book in available_books %}
+                        <tr>
+                            <td>{{ book.Book_ID }}</td>
+                            <td>{{ book.Title }}</td>
+                            <td>{{ book.Author }}</td>
+                            <td>{{ book.Category }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="no-data">No books are available in the library.</p>
+                {% endif %}
+            </div>
+
+            <button onclick="window.print()" class="btn btn-primary no-print">Print Reports</button>
+        </div>
+    </div>
+</body>
+
+</html>

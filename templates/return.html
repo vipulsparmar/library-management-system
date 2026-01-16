@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Return Book - Library Management System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <div class="wrapper">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <h2>Library MS</h2>
+            <ul>
+                <li><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+                <li><a href="{{ url_for('books') }}">Books</a></li>
+                <li><a href="{{ url_for('members') }}">Members</a></li>
+                <li><a href="{{ url_for('issue_book') }}">Issue Book</a></li>
+                <li><a href="{{ url_for('return_book') }}" class="active">Return Book</a></li>
+                <li><a href="{{ url_for('reports') }}">Reports</a></li>
+                <li><a href="{{ url_for('logout') }}" class="logout">Logout</a></li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="header">
+                <h1>Return Book</h1>
+                <p>Accept returned books and process fines if applicable</p>
+            </div>
+
+            <!-- Flash messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            <!-- Issued Books List -->
+            <div class="card">
+                <h2>Currently Issued Books (Select to Return)</h2>
+                {% if transactions %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Trans ID</th>
+                            <th>Book Title</th>
+                            <th>Member Name</th>
+                            <th>Issue Date</th>
+                            <th>Pending Fine</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for trans in transactions %}
+                        <tr>
+                            <td>{{ trans.Transaction_ID }}</td>
+                            <td>{{ trans.Book_Title }}</td>
+                            <td>{{ trans.Member_Name }}</td>
+                            <td>{{ trans.Issue_Date }}</td>
+                            <td>
+                                {% if trans.Pending_Fine > 0 %}
+                                <span class="text-danger">Rs. {{ trans.Pending_Fine }}</span>
+                                {% else %}
+                                <span class="text-success">No Fine</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <form method="POST" action="{{ url_for('return_book') }}" style="display:inline;">
+                                    <input type="hidden" name="transaction_id" value="{{ trans.Transaction_ID }}">
+                                    <button type="submit" class="btn btn-warning btn-sm"
+                                        onclick="return confirm('Confirm return for this book?')">Return Now</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="no-data">No books are currently issued.</p>
+                {% endif %}
+            </div>
+
+            <div class="info-box">
+                <p><strong>Note:</strong> Returning a book automatically updates its availability and calculates the
+                    final fine based on the current date.</p>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

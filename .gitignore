@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.env
+.venv
+env/
+venv/
+ENV/
+
+# Data (Optional: keep headers but ignore data)
+# data/*.csv
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
